@@ -1,14 +1,12 @@
-.idea
-.vscode
 .DS_Store
 
-**/*/skills
 .claude/settings.local.json
 
 bin/
-tmp/
 
 bundle.go
-
 __pycache__/
 *.pyc
+
+/.tmp/
+/.scratch/

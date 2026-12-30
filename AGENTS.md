@@ -21,7 +21,7 @@ Makefile                # vet / test / lint / build targets
 ## Project Rules
 
 - NEVER commit changes without explicit user instruction
-- ALWAYS write smoke-test bundles to `./tmp/` (gitignored), not project root
+- ALWAYS write smoke-test bundles to `./.tmp/` (gitignored), not project root
 - ALWAYS keep adapters self-registering via `init()` so `cmd/cgmerge` stays adapter-agnostic
 - ALWAYS treat the first entry of `Adapter.Markers()` as both the auto-detect marker and the file promoted to position 0 in the merged output
 
@@ -37,6 +37,7 @@ make lint               # golangci-lint
 ## Smoke Test
 
 ```shell
-make build && ./bin/cgmerge -s ./example/golang -o ./tmp/bundle.ext
-go run ./tmp/bundle.go
+mkdir -p ./.tmp
+make build && ./bin/cgmerge -s ./example/golang -o ./.tmp/bundle.ext
+go run ./.tmp/bundle.go
 ```
