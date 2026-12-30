@@ -92,6 +92,7 @@ func Run(source, output, lang string) (string, error) {
 	}
 
 	out := resolveOutput(output, a)
+	//nolint:gosec // The bundle is source code to share, so other users can read it.
 	if err := os.WriteFile(out, data, 0o644); err != nil {
 		return "", err
 	}

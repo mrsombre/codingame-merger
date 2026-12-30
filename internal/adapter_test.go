@@ -1,8 +1,7 @@
 package internal
 
 import (
-	"os"
-	"path/filepath"
+	"maps"
 	"testing"
 )
 
@@ -13,17 +12,15 @@ type stubAdapter struct {
 	markers []string
 }
 
-func (s *stubAdapter) Name() string      { return s.name }
-func (s *stubAdapter) Extension() string { return s.ext }
-func (s *stubAdapter) Markers() []string { return s.markers }
+func (s *stubAdapter) Name() string                     { return s.name }
+func (s *stubAdapter) Extension() string                { return s.ext }
+func (s *stubAdapter) Markers() []string                { return s.markers }
 func (s *stubAdapter) Merge(_ []string) ([]byte, error) { return nil, nil }
 
 // saveRegistry snapshots the global adapters map and returns a restore func.
 func saveRegistry() func() {
 	saved := make(map[string]Adapter, len(adapters))
-	for k, v := range adapters {
-		saved[k] = v
-	}
+	maps.Copy(saved, adapters)
 	return func() { adapters = saved }
 }
 
@@ -96,7 +93,7 @@ func TestDetect(t *testing.T) {
 
 	t.Run("go marker", func(t *testing.T) {
 		dir := t.TempDir()
-		os.WriteFile(filepath.Join(dir, "main.go"), nil, 0o644)
+		writeFile(t, dir, "main.go", "")
 		a, ok := Detect(dir)
 		if !ok || a.Name() != "go" {
 			t.Errorf("Detect() = (%v, %v), want (go, true)", a, ok)
@@ -104,7 +101,7 @@ func TestDetect(t *testing.T) {
 	})
 	t.Run("python marker", func(t *testing.T) {
 		dir := t.TempDir()
-		os.WriteFile(filepath.Join(dir, "solution.py"), nil, 0o644)
+		writeFile(t, dir, "solution.py", "")
 		a, ok := Detect(dir)
 		if !ok || a.Name() != "python" {
 			t.Errorf("Detect() = (%v, %v), want (python, true)", a, ok)
@@ -119,8 +116,8 @@ func TestDetect(t *testing.T) {
 	t.Run("go wins when both present", func(t *testing.T) {
 		// Names() is sorted: "go" < "python", so go adapter is checked first.
 		dir := t.TempDir()
-		os.WriteFile(filepath.Join(dir, "main.go"), nil, 0o644)
-		os.WriteFile(filepath.Join(dir, "solution.py"), nil, 0o644)
+		writeFile(t, dir, "main.go", "")
+		writeFile(t, dir, "solution.py", "")
 		a, ok := Detect(dir)
 		if !ok || a.Name() != "go" {
 			t.Errorf("Detect() = (%v, %v), want (go, true)", a, ok)
