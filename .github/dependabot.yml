@@ -1,29 +1,33 @@
 version: 2
 
 updates:
-  - package-ecosystem: github-actions
-    directory: /
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: monthly
+      interval: "monthly"
     cooldown:
       default-days: 7
     groups:
-      github-actions:
+      main:
         patterns:
           - "*"
     commit-message:
-      prefix: "tech: Dependency GitHub Actions update"
+      prefix: "Dependabot [github-actions] "
+    assignees:
+      - "mrsombre"
 
-  - package-ecosystem: gomod
-    directory: /
+  - package-ecosystem: "gomod"
+    directory: "/"
     schedule:
-      interval: weekly
+      interval: "monthly"
     cooldown:
       default-days: 7
       semver-major-days: 30
     groups:
-      go:
+      main:
         patterns:
           - "*"
     commit-message:
-      prefix: "tech: Dependency Go update"
+      prefix: "Dependabot [go] "
+    assignees:
+      - "mrsombre"

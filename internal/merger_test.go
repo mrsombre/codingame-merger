@@ -11,7 +11,7 @@ import (
 func writeFile(t *testing.T, dir, name, content string) string {
 	t.Helper()
 	path := filepath.Join(dir, name)
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	return path
@@ -26,8 +26,8 @@ func TestFindFiles(t *testing.T) {
 	})
 	t.Run("sorted order", func(t *testing.T) {
 		dir := t.TempDir()
-		os.WriteFile(filepath.Join(dir, "b.go"), nil, 0o644)
-		os.WriteFile(filepath.Join(dir, "a.go"), nil, 0o644)
+		writeFile(t, dir, "b.go", "")
+		writeFile(t, dir, "a.go", "")
 		got, _ := FindFiles(dir, ".go")
 		if len(got) != 2 || filepath.Base(got[0]) != "a.go" || filepath.Base(got[1]) != "b.go" {
 			t.Errorf("expected [a.go, b.go], got %v", got)
@@ -35,8 +35,8 @@ func TestFindFiles(t *testing.T) {
 	})
 	t.Run("test file excluded", func(t *testing.T) {
 		dir := t.TempDir()
-		os.WriteFile(filepath.Join(dir, "a.go"), nil, 0o644)
-		os.WriteFile(filepath.Join(dir, "a_test.go"), nil, 0o644)
+		writeFile(t, dir, "a.go", "")
+		writeFile(t, dir, "a_test.go", "")
 		got, _ := FindFiles(dir, ".go")
 		if len(got) != 1 {
 			t.Errorf("expected 1 file, got %v", got)
@@ -44,9 +44,11 @@ func TestFindFiles(t *testing.T) {
 	})
 	t.Run("subdir skipped", func(t *testing.T) {
 		dir := t.TempDir()
-		os.MkdirAll(filepath.Join(dir, "sub"), 0o755)
-		os.WriteFile(filepath.Join(dir, "a.go"), nil, 0o644)
-		os.WriteFile(filepath.Join(dir, "sub", "b.go"), nil, 0o644)
+		if err := os.Mkdir(filepath.Join(dir, "sub"), 0o750); err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, dir, "a.go", "")
+		writeFile(t, filepath.Join(dir, "sub"), "b.go", "")
 		got, _ := FindFiles(dir, ".go")
 		if len(got) != 1 {
 			t.Errorf("expected 1 file, got %v", got)
@@ -54,8 +56,8 @@ func TestFindFiles(t *testing.T) {
 	})
 	t.Run("wrong extension excluded", func(t *testing.T) {
 		dir := t.TempDir()
-		os.WriteFile(filepath.Join(dir, "a.go"), nil, 0o644)
-		os.WriteFile(filepath.Join(dir, "b.py"), nil, 0o644)
+		writeFile(t, dir, "a.go", "")
+		writeFile(t, dir, "b.py", "")
 		got, _ := FindFiles(dir, ".go")
 		if len(got) != 1 {
 			t.Errorf("expected 1 file, got %v", got)
@@ -133,7 +135,7 @@ func TestResolveAdapter(t *testing.T) {
 	})
 	t.Run("auto-detect via go marker", func(t *testing.T) {
 		dir := t.TempDir()
-		os.WriteFile(filepath.Join(dir, "main.go"), nil, 0o644)
+		writeFile(t, dir, "main.go", "")
 		a, err := resolveAdapter(dir, "")
 		if err != nil || a.Name() != "go" {
 			t.Errorf("got (%v, %v), want (go adapter, nil)", a, err)

@@ -221,11 +221,9 @@ func stripBoilerplate(data []byte, fset *token.FileSet, f *ast.File) []byte {
 }
 
 func lineSpan(data []byte, start int) byteSpan {
-	end := start
+	end := len(data)
 	if nl := bytes.IndexByte(data[start:], '\n'); nl >= 0 {
 		end = start + nl + 1
-	} else {
-		end = len(data)
 	}
 	return byteSpan{start, end}
 }

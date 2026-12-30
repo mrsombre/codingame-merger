@@ -53,4 +53,4 @@ cgmerge -s ./example/golang -o ./tmp/bundle.ext
 
 ## License
 
-[MIT](LICENSE) © 2023 Dmitrii Barsukov
+[MIT](LICENSE) © 2026 Dmitrii Barsukov
