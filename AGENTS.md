@@ -31,7 +31,8 @@ Makefile                # vet / test / lint / build targets
 make build              # Build binary to ./bin/cgmerge
 make test               # Run all tests
 make vet                # go vet
-make lint               # golangci-lint
+make lint               # golangci-lint with .golangci.yml; CI runs it too
+make setup-lint         # Install the golangci-lint version from .golangci-lint-version
 ```
 
 ## Smoke Test
